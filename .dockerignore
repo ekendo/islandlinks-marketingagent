@@ -1,0 +1,16 @@
+.git
+.github
+**/node_modules
+**/.angular
+**/dist
+**/obj
+**/bin
+**/playwright-report
+**/test-results
+**/__pycache__
+**/.env*
+**/*.sqlite*
+**/*.backup
+**/*.zip
+evidence
+.generated

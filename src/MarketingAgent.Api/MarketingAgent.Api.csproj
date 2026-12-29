@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <JsonDependencyOutput Condition="'$(JsonDependencyOutput)' == ''">$(MSBuildThisFileDirectory)../../.generated/json-everything</JsonDependencyOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MarketingAgent.Core/MarketingAgent.Core.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="3.0.3" />
+    <Reference Include="JsonSchema.Net" HintPath="$(JsonDependencyOutput)/JsonSchema.Net.dll" Private="true" />
+    <Reference Include="JsonPointer.Net" HintPath="$(JsonDependencyOutput)/JsonPointer.Net.dll" Private="true" />
+    <Reference Include="Json.More" HintPath="$(JsonDependencyOutput)/Json.More.dll" Private="true" />
+    <PackageReference Include="Humanizer.Core" Version="3.0.10" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+    <EmbeddedResource Include="../../contracts/campaign-draft.v1.schema.json" LogicalName="CampaignDraftV1.json" />
+    <EmbeddedResource Include="../../contracts/upstream/sellready-catalog.v1.schema.json" LogicalName="SellReadyCatalogV1.json" />
+  </ItemGroup>
+  <Target Name="RequireJsonSourceAssemblies" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(JsonDependencyOutput)/JsonSchema.Net.dll') Or !Exists('$(JsonDependencyOutput)/JsonPointer.Net.dll') Or !Exists('$(JsonDependencyOutput)/Json.More.dll')"
+           Text="Run ./scripts/build-json-dependencies.sh before building the API." />
+  </Target>
+</Project>

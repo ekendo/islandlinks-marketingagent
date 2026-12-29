@@ -1,0 +1,25 @@
+{
+  "license": "MIT",
+  "licenseSha256": "baebca0309090f4eca1b7a82c836cc91e48b2b92139c2280fb0ff69af922c2ae",
+  "repository": "https://github.com/json-everything/json-everything",
+  "components": [
+    {
+      "name": "JsonSchema.Net",
+      "version": "9.7.3",
+      "sourceCommit": "80d9275053255c705878c3a31468433ee3dd9a43",
+      "sourceArchiveSha256": "aa090cc3e27c0f084b206ab472a3f0dffe4eb2dc07c09ba1b994069e1a59c3e5"
+    },
+    {
+      "name": "JsonPointer.Net",
+      "version": "7.1.1",
+      "sourceCommit": "9eb24816d575e2af45d28185eafa836d91667eb2",
+      "sourceArchiveSha256": "0694c087673f7daf3bc2424273e2f9e967a583d16e6f0f85607f3b6b3e9be5aa"
+    },
+    {
+      "name": "Json.More.Net",
+      "version": "3.1.1",
+      "sourceCommit": "9eb24816d575e2af45d28185eafa836d91667eb2",
+      "sourceArchiveSha256": "0694c087673f7daf3bc2424273e2f9e967a583d16e6f0f85607f3b6b3e9be5aa"
+    }
+  ]
+}

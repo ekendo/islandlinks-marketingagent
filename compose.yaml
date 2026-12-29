@@ -1,0 +1,38 @@
+services:
+  api:
+    image: marketing-agent-api:local
+    build:
+      context: .
+      target: api
+    environment:
+      DatabasePath: /data/marketingagent.sqlite
+    volumes:
+      - customer-data:/data
+    ports:
+      - "127.0.0.1:5089:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:5088/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    security_opt:
+      - no-new-privileges:true
+  web:
+    image: marketing-agent-web:local
+    build:
+      context: .
+      target: web
+    network_mode: service:api
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  customer-data:

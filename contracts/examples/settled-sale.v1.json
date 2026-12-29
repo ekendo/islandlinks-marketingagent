@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "saleId": "00000000-0000-4000-8000-000000000006",
+  "campaignId": "00000000-0000-4000-8000-000000000003",
+  "channel": "ebay",
+  "sourceLineId": "SYN-SALE-01",
+  "status": "completed",
+  "completedAt": "2026-01-03T12:00:00Z",
+  "attributionMethod": "manual-evidence",
+  "evidenceReference": "SYN-RECEIPT-01",
+  "settlement": {
+    "currency": "USD",
+    "merchandiseMinor": 2500,
+    "buyerShippingMinor": 0,
+    "refundMinor": 0,
+    "itemCostMinor": 800,
+    "feesMinor": 300,
+    "fulfillmentMinor": 400,
+    "campaignCostMinor": 200,
+    "thirdPartyServiceFeesMinor": 0
+  },
+  "commission": {
+    "agreementId": "00000000-0000-4000-8000-000000000007",
+    "agreementVersion": 1,
+    "rateBps": 1000,
+    "eligibleMinor": 2500,
+    "earnedMinor": 250
+  }
+}

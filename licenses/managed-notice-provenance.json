@@ -1,0 +1,102 @@
+{
+  "Humanizer.Core/3.0.10": [
+    {
+      "file": "licenses/managed/humanizer-MIT.txt",
+      "sha256": "e24ec7f2eea5c5f4b3e2c08308109ba99b49b4b56ea7ff0e0a178f2bdd4bbce8",
+      "source": "https://raw.githubusercontent.com/Humanizr/Humanizer/90f0cb1d7427635f38b46350bb1dc5fca2164f2d/license.txt"
+    },
+    {
+      "file": "licenses/managed/humanizer-bytes.txt",
+      "sha256": "448b44bf6e128ee1537ecdf57f556473bb53892c594be393f92bd7a993ef764a",
+      "source": "https://raw.githubusercontent.com/Humanizr/Humanizer/90f0cb1d7427635f38b46350bb1dc5fca2164f2d/src/Humanizer/Bytes/LICENSE"
+    },
+    {
+      "file": "licenses/managed/humanizer-inflections.txt",
+      "sha256": "5592fb5b203b5ffe9fc1f9b66ce5418198b89911b5a3952e32fd487874a40932",
+      "source": "https://raw.githubusercontent.com/Humanizr/Humanizer/90f0cb1d7427635f38b46350bb1dc5fca2164f2d/src/Humanizer/Inflections/LICENSE"
+    }
+  ],
+  "Microsoft.Build.Framework/18.0.2": [
+    {
+      "file": "licenses/managed/msbuild-MIT.txt",
+      "sha256": "9aebac42398b50e652a84a7b92d70e85cd1a9c8746558a743dc6cec11b8d7d3e",
+      "source": "https://raw.githubusercontent.com/dotnet/msbuild/995a3dce41788caebf2b8ca6602a7431f08bfd06/LICENSE"
+    },
+    {
+      "file": "licenses/managed/msbuild-third-party.txt",
+      "sha256": "c379b96f49ff3e6b201faad93f8c392bcad5241c2dee2c97cb449e885c3b2018",
+      "source": "https://raw.githubusercontent.com/dotnet/msbuild/995a3dce41788caebf2b8ca6602a7431f08bfd06/THIRDPARTYNOTICES.txt"
+    }
+  ],
+  "Microsoft.Data.Sqlite.Core/10.0.16": [
+    {
+      "file": "licenses/managed/efcore-MIT.txt",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/70751fcf866e05a69b085a8d9e233b5da81aef80/src/efcore/LICENSE.txt"
+    }
+  ],
+  "Microsoft.EntityFrameworkCore.Abstractions/10.0.16": [
+    {
+      "file": "licenses/managed/efcore-MIT.txt",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/70751fcf866e05a69b085a8d9e233b5da81aef80/src/efcore/LICENSE.txt"
+    }
+  ],
+  "Microsoft.EntityFrameworkCore.Design/10.0.16": [
+    {
+      "file": "licenses/managed/efcore-MIT.txt",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/70751fcf866e05a69b085a8d9e233b5da81aef80/src/efcore/LICENSE.txt"
+    }
+  ],
+  "Microsoft.EntityFrameworkCore.Relational/10.0.16": [
+    {
+      "file": "licenses/managed/efcore-MIT.txt",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/70751fcf866e05a69b085a8d9e233b5da81aef80/src/efcore/LICENSE.txt"
+    }
+  ],
+  "Microsoft.EntityFrameworkCore.Sqlite.Core/10.0.16": [
+    {
+      "file": "licenses/managed/efcore-MIT.txt",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/70751fcf866e05a69b085a8d9e233b5da81aef80/src/efcore/LICENSE.txt"
+    }
+  ],
+  "Microsoft.EntityFrameworkCore/10.0.16": [
+    {
+      "file": "licenses/managed/efcore-MIT.txt",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/70751fcf866e05a69b085a8d9e233b5da81aef80/src/efcore/LICENSE.txt"
+    }
+  ],
+  "Mono.TextTemplating/3.0.0": [
+    {
+      "file": "licenses/managed/t4-MIT.txt",
+      "sha256": "76856a9562052a4f251e13bcddfee323d6cfd161c0c52135714309121a029dbd",
+      "source": "https://raw.githubusercontent.com/mono/t4/cb559e2032efd50b926c12927430c82b44d29b1d/LICENSE"
+    }
+  ],
+  "SQLitePCLRaw.core/3.0.3": [
+    {
+      "file": "licenses/managed/sqlitepclraw-Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/f3f967adafad853375597a6387cacb7573c5b343/LICENSE.TXT"
+    }
+  ],
+  "SQLitePCLRaw.provider.sqlite3/3.0.3": [
+    {
+      "file": "licenses/managed/sqlitepclraw-Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/f3f967adafad853375597a6387cacb7573c5b343/LICENSE.TXT"
+    }
+  ],
+  "StbImageSharp/2.30.16": [
+    {
+      "file": "licenses/stb-image-MIT.txt",
+      "note": "MIT alternative extracted from the upstream input.",
+      "sha256": "7169810d8b6cf25c9bc0d1067ecce30bbff74a1ccafdfe37ccbe1ee7849d5c36",
+      "source": "https://github.com/StbSharp/StbImageSharp/blob/125af70cb557033f2c46aec8e82eaaf72ac49817/generation/StbImageSharp.Generator/stb_image.h"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+<a class="skip" href="#content">{{t('skip')}}</a>
+<header class="masthead">
+  <div class="frame masthead-inner">
+    <div class="brand"><span class="mark" aria-hidden="true">M</span><div><strong>Marketing Agent</strong><small>{{t('local')}}</small></div></div>
+    <nav [attr.aria-label]="t('local')">
+      @for (item of tabs; track item) {
+        <button type="button" [attr.aria-current]="tab === item ? 'page' : null" (click)="go(item)">{{t(item)}}</button>
+      }
+    </nav>
+  </div>
+</header>
+<datalist id="currency-codes">@for (code of currencyCodes; track code) { <option [value]="code"></option> }</datalist>
+<main class="frame" id="content" tabindex="-1" [attr.aria-busy]="busy">
+  <div class="page-head">
+    <div><h1>{{t(tab)}}</h1>@if (tab === 'catalog') { <p>{{t('catalogHelp')}}</p> }</div>
+    @if (tab !== 'settings') { <button pButton type="button" class="p-button-outlined" (click)="refresh()" [disabled]="busy">{{t('refresh')}}</button> }
+  </div>
+  <div class="notice" role="status">{{busy ? t('busy') : status ? t(status) : ''}}</div>
+  @if (error) { <p class="error" role="alert">{{t(error)}}</p> }
+  @switch (tab) {
+    @case ('catalog') {
+      <div class="layout">
+        <section aria-labelledby="products">
+          <h2 id="products">{{t('catalog')}}</h2>
+          @if (!products.length && !busy) { <p class="empty">{{t('empty')}}</p> }
+          <div class="cards">
+            @for (product of products; track product.id) {
+              <article class="card">
+                <h3>{{product.name}}</h3>
+                <p>{{t(product.sourceInstance ? 'sellReadyProduct' : product.kind === 'physical' ? 'physicalProduct' : 'digitalProduct')}}</p>
+                @if (product.sku) { <p><bdi>{{product.sku}}</bdi></p> }
+                @if (product.currency) {
+                  <dl>
+                    <dt>{{t('askingPrice')}}</dt><dd><bdi>{{money(product.askingMinor, product.currency)}}</bdi></dd>
+                    <dt>{{t('itemCostMinor')}}</dt><dd><bdi>{{money(product.costMinor, product.currency)}}</bdi></dd>
+                  </dl>
+                }
+                <div class="pictures">
+                  @for (image of product.media; track image.position) {
+                    <img [src]="'/api/v1/media/' + image.blobHash" [alt]="product.name" loading="lazy">
+                  }
+                </div>
+                @for (copy of product.copy; track $index) {
+                  <div class="copy" [attr.lang]="copy.locale" [attr.dir]="copy.locale === 'ar' ? 'rtl' : 'ltr'">
+                    <strong>{{copy.title}}</strong><p>{{copy.description}}</p>
+                  </div>
+                }
+                @if (product.downloadUrl) { <p dir="ltr" class="mono">{{product.downloadUrl}}</p> }
+              </article>
+            }
+          </div>
+        </section>
+        <div class="stack">
+          <form class="card" (ngSubmit)="importCatalog()">
+            <h2>{{t('importCatalog')}}</h2>
+            <fieldset [disabled]="busy">
+              <label>{{t('file')}} <input type="file" accept=".json,.zip" (change)="catalogChanged($event)"></label>
+              <label>{{t('source')}} <input dir="ltr" name="sourceUuid" required [(ngModel)]="sourceUuid" aria-describedby="source-help"></label>
+              <p class="help" id="source-help">{{t('sourceHelp')}}</p>
+              <div class="choices">
+                @for (item of choices; track $index) {
+                  <label class="check"><input type="checkbox" [name]="'item' + $index" [(ngModel)]="item.selected"> {{item.name}}</label>
+                }
+              </div>
+              <button pButton type="submit" [disabled]="!catalogFile || !choices.length">{{t('import')}}</button>
+            </fieldset>
+          </form>
+          @for (kind of catalogKinds; track kind) {
+            <form class="card" (ngSubmit)="addManualProduct(kind)" [attr.aria-labelledby]="'manual-' + kind">
+              <h2 [id]="'manual-' + kind">{{t(kind === 'physical' ? 'addPhysical' : 'addDigital')}}</h2>
+              <fieldset [disabled]="busy">
+                <label>{{t('name')}} <input name="productName" required maxlength="200" [(ngModel)]="manual[kind].name"></label>
+                <label>SKU <input name="sku" maxlength="120" [(ngModel)]="manual[kind].sku"></label>
+                @if (kind === 'digital') {
+                  <label>{{t('format')}} <select name="digitalFormat" [(ngModel)]="manual[kind].digitalFormat">
+                    @for (format of digitalFormats; track format) { <option [value]="format">{{t(format)}}</option> }
+                  </select></label>
+                  <label>{{t('link')}} <input name="downloadUrl" type="url" dir="ltr" [(ngModel)]="manual[kind].downloadUrl"></label>
+                }
+                <label>{{t('currency')}} <input name="manualCurrency" required maxlength="3" list="currency-codes" dir="ltr"
+                  [ngModel]="manual[kind].currency" (ngModelChange)="manual[kind].currency = $event; manual[kind].costInput = ''; manual[kind].askingInput = ''"></label>
+                <label>{{t('itemCostMinor')}} <bdi>({{manual[kind].currency}})</bdi>
+                  <input name="manualCost" inputmode="decimal" dir="ltr" [(ngModel)]="manual[kind].costInput"></label>
+                <label>{{t('askingPrice')}} <bdi>({{manual[kind].currency}})</bdi>
+                  <input name="manualPrice" inputmode="decimal" dir="ltr" [(ngModel)]="manual[kind].askingInput"></label>
+                <button pButton type="submit">{{t(kind === 'physical' ? 'addPhysical' : 'addDigital')}}</button>
+              </fieldset>
+            </form>
+          }
+        </div>
+      </div>
+    }
+    @case ('campaigns') {
+      <div class="card toolbar">
+        <label>{{t('selectCampaign')}}
+          <select [ngModel]="campaignId" (ngModelChange)="selectCampaign($event)" [disabled]="busy">
+            <option value="">{{t('choose')}}</option>
+            @for (item of campaigns; track item.id) {
+              <option [value]="item.id">{{productName(item.productId)}} · {{t('revision')}} {{item.version}} · {{item.id.slice(0,8)}}</option>
+            }
+          </select>
+        </label>
+        <button pButton type="button" (click)="newDraft()" [disabled]="busy || !products.length">{{t('newDraft')}}</button>
+        <label>{{t('importDraft')}} <input type="file" accept=".json" [disabled]="busy"
+          (change)="campaignFile = $any($event.target).files?.[0] ?? null"></label>
+        <button pButton type="button" (click)="importCampaign()" [disabled]="busy || !campaignFile">{{t('import')}}</button>
+      </div>
+      @if (draft; as draft) {
+        <div class="layout">
+          <section class="stack" aria-labelledby="draft-title">
+            <form class="card" (ngSubmit)="saveCampaign()" (input)="invalidate()" (change)="invalidate()">
+              <h2 id="draft-title">{{t('campaigns')}} @if (version) { · {{t('revision')}} {{version}} }</h2>
+              <fieldset [disabled]="busy">
+                <div class="fields">
+                  <label>{{t('product')}}
+                    <select name="product" [ngModel]="draft.productId" (ngModelChange)="changeProduct($event)" [disabled]="!!campaignId">
+                      <option value="">{{t('choose')}}</option>
+                      @for (product of products; track product.id) { <option [value]="product.id">{{product.name}}</option> }
+                    </select>
+                  </label>
+                  <label>{{t('channel')}} <select name="channel" [(ngModel)]="draft.channel">
+                    @for (channel of channels; track channel) { <option [value]="channel">{{channelNames[$index]}}</option> }
+                  </select></label>
+                  <label>{{t('objective')}} <input name="objective" required maxlength="100" [(ngModel)]="draft.objective"></label>
+                  <label>{{t('audience')}} <input name="audience" required maxlength="500" [(ngModel)]="draft.audience"></label>
+                  <label>{{t('geography')}} <input name="geography" required maxlength="200" [(ngModel)]="draft.geography"></label>
+                  <label>{{t('currency')}} <input name="campaignCurrency" list="currency-codes" required maxlength="3" dir="ltr" [ngModel]="draft.currency" (ngModelChange)="updateCampaignCurrency($event)" [disabled]="!!campaignId"></label>
+                  <label>{{t('start')}} <input name="start" required dir="ltr" [(ngModel)]="draft.startUtc"></label>
+                  <label>{{t('end')}} <input name="end" required dir="ltr" [(ngModel)]="draft.endUtc"></label>
+                  <label>{{t('budget')}} <bdi>({{draft.currency}})</bdi> <input name="budget" required inputmode="decimal" dir="ltr" [(ngModel)]="budgetInput"></label>
+                  <label>{{t('bid')}} <bdi>({{draft.currency}})</bdi> <input name="bid" required inputmode="decimal" dir="ltr" [(ngModel)]="bidInput"></label>
+                  <label>{{t('agreementId')}} <input name="agreementId" dir="ltr" [(ngModel)]="draft.agreementId"></label>
+                </div>
+                <h3>{{t('assumptions')}}</h3>
+                <p class="help">{{t('major')}}</p>
+                <div class="fields">
+                  @for (key of assumptions; track key) {
+                    <label>{{t(key)}} <bdi>({{draft.currency}})</bdi> <input [name]="key" inputmode="decimal" dir="ltr" [(ngModel)]="assumptionInputs[key]"></label>
+                  }
+                </div>
+                <h3>{{t('creative')}}</h3>
+                @for (copy of draft.creatives; track $index; let index = $index) {
+                  <div class="creative">
+                    <label>{{t('creativeLocale')}} <select [name]="'locale' + index" [(ngModel)]="copy.locale">
+                      @for (locale of locales; track locale) { <option [value]="locale">{{localeNames[$index]}}</option> }
+                    </select></label>
+                    <label>{{t('headline')}} <input [name]="'headline' + index" required [attr.dir]="copy.locale === 'ar' ? 'rtl' : 'ltr'" [(ngModel)]="copy.headline"></label>
+                    <label>{{t('body')}} <textarea [name]="'body' + index" required [attr.dir]="copy.locale === 'ar' ? 'rtl' : 'ltr'" [(ngModel)]="copy.body"></textarea></label>
+                    <label>{{t('cta')}} <input [name]="'cta' + index" required [attr.dir]="copy.locale === 'ar' ? 'rtl' : 'ltr'" [(ngModel)]="copy.cta"></label>
+                    <button pButton type="button" class="p-button-outlined" (click)="removeCreative(index)" [disabled]="draft.creatives.length < 2">{{t('remove')}}</button>
+                  </div>
+                }
+                <button pButton type="button" class="p-button-outlined" (click)="addCreative()" [disabled]="draft.creatives.length >= 7">{{t('addCreative')}}</button>
+                <h3>{{t('media')}}</h3>
+                <p class="help">{{t('mediaHelp')}}</p>
+                <div class="pictures">
+                  @for (image of chosenProduct?.media ?? []; track image.position) {
+                    <label class="select-image">
+                      <img [src]="'/api/v1/media/' + image.blobHash" [alt]="chosenProduct?.name ?? ''" loading="lazy">
+                      <input type="checkbox" [checked]="draft.mediaHashes.includes(image.blobHash)"
+                        (change)="toggleMedia(image.blobHash, $any($event.target).checked)">
+                      {{draft.mediaHashes.includes(image.blobHash) ? draft.mediaHashes.indexOf(image.blobHash) + 1 : ''}}
+                    </label>
+                  }
+                </div>
+                <button pButton type="submit">{{t('save')}}</button>
+              </fieldset>
+            </form>
+            <form class="card" (ngSubmit)="registerAgreement()">
+              <h2>{{t('agreement')}}</h2>
+              <fieldset [disabled]="busy">
+                <div class="fields">
+                  <label>{{t('seller')}} <input name="seller" required [(ngModel)]="agreement.seller"></label>
+                  <label>{{t('agreementVersion')}} <input name="version" required [(ngModel)]="agreement.version"></label>
+                  <label>{{t('rate')}} <input name="rate" required inputmode="numeric" dir="ltr" [(ngModel)]="agreement.commissionBps"></label>
+                </div>
+                <label class="check"><input name="accepted" type="checkbox" [(ngModel)]="agreement.accepted">{{t('accepted')}}</label>
+                <button pButton type="submit" [disabled]="!agreement.accepted">{{t('register')}}</button>
+              </fieldset>
+            </form>
+          </section>
+          <section class="card review" aria-labelledby="review-title">
+            <h2 id="review-title">{{t('review')}}</h2>
+            <button pButton type="button" class="p-button-outlined" (click)="reviewCampaign()" [disabled]="busy || dirty || !campaignId">{{t('review')}}</button>
+            @if (review; as review) {
+              <p>{{t('revision')}} {{review.version}}</p>
+              <p class="mono" dir="ltr">{{review.digest}}</p>
+              <dl class="metrics">
+                <div><dt>{{t('estimate')}}</dt><dd><bdi>{{money(review.estimate?.netProfitMinor, draft.currency)}}</bdi></dd></div>
+                <div><dt>{{t('breakEven')}}</dt><dd><bdi>{{money(review.breakEvenMerchandiseMinor, draft.currency)}}</bdi></dd></div>
+                <div><dt>{{t('headroom')}}</dt><dd><bdi>{{money(review.estimate?.deductionHeadroomMinor, draft.currency)}}</bdi></dd></div>
+                <div><dt>{{t('commission')}}</dt><dd><bdi>{{money(review.estimate?.commissionMinor, draft.currency)}}</bdi></dd></div>
+                <div><dt>{{t('impressions')}}</dt><dd><bdi>{{amount(performance?.impressions)}}</bdi></dd></div>
+                <div><dt>{{t('spend')}}</dt><dd><bdi>{{money(performance?.spendMinor, draft.currency)}}</bdi></dd></div>
+              </dl>
+              @if (review.commercialAgreement; as terms) {
+                <p>{{t('agreementVersion')}} <bdi>{{terms.version}}</bdi> · {{t('rate')}} <bdi>{{terms.commissionBps}}</bdi></p>
+              }
+              @if (recommendation; as recommendation) {
+                <h3>{{t('recommendation')}}</h3>
+                <p>{{t(recommendation.code === 'collect-observations' ? 'collect' : 'compare')}}</p>
+                <small dir="ltr">{{recommendation.policyVersion}} · {{recommendation.provenance}}</small>
+              }
+              @for (copy of review.creatives; track copy.locale) {
+                <article class="copy" [attr.dir]="copy.direction" [attr.lang]="copy.locale">
+                  <h3>{{copy.headline}}</h3><p>{{copy.body}}</p><strong>{{copy.cta}}</strong>
+                </article>
+              }
+              @if (!approved) {
+                <form (ngSubmit)="approveCampaign()">
+                  <fieldset [disabled]="busy || !review.estimate">
+                    <label>{{t('actor')}} <input required name="actor" maxlength="120" [(ngModel)]="actor"></label>
+                    @if (review.estimate?.overDeductionCap) {
+                      <p class="warning">{{t('overCap')}}</p>
+                      <label>{{t('reason')}} <textarea required name="exception" maxlength="500" [(ngModel)]="reason"></textarea></label>
+                    }
+                    <label class="check"><input name="confirm" type="checkbox" [(ngModel)]="confirmation">{{t('confirmApproval')}}</label>
+                    <button pButton type="submit" [disabled]="!actor.trim() || !confirmation || (!!review.estimate?.overDeductionCap && !reason.trim())">{{t('approve')}}</button>
+                  </fieldset>
+                </form>
+              }
+            }
+            @if (approved) {
+              <p class="success">{{t('approved')}}</p>
+              <p>{{t('tracking')}} <bdi class="mono">{{exportReference}}</bdi></p>
+              <button pButton type="button" (click)="exportCampaign()" [disabled]="busy">{{t('export')}}</button>
+            }
+          </section>
+        </div>
+      } @else if (!busy) { <p class="empty">{{t('empty')}}</p> }
+    }
+    @case ('ledger') {
+      <div class="layout">
+        <form class="card" (ngSubmit)="recordSale()">
+          <h2>{{t(saleKind)}}</h2>
+          <fieldset [disabled]="busy">
+            <label>{{t('sale')}}
+              <select name="saleId" [ngModel]="saleId" (ngModelChange)="selectSale($event)">
+                <option value="">{{t('choose')}}</option>
+                @for (sale of sales; track sale.saleId) {
+                  <option [value]="sale.saleId">{{saleLabel(sale)}}</option>
+                }
+              </select>
+            </label>
+            <label>{{t('product')}}
+              <select name="saleProduct" required [(ngModel)]="saleProduct" [disabled]="!!saleId">
+                <option value="">{{t('choose')}}</option>
+                @for (product of products; track product.id) { <option [value]="product.id">{{product.name}}</option> }
+              </select>
+            </label>
+            <p class="help">{{t('major')}}</p>
+            @if (!saleId) {
+              <label>{{t('marketSource')}} <input name="marketSource" required maxlength="64" [(ngModel)]="marketSource"></label>
+              <label>{{t('externalReference')}} <input name="externalReference" required maxlength="160" [(ngModel)]="externalReference"></label>
+              <label>{{t('transactionDate')}} <input name="transactionDate" required type="date" [(ngModel)]="transactionDate"></label>
+              <label>{{t('currency')}} <input name="saleCurrency" list="currency-codes" required maxlength="3" dir="ltr" [ngModel]="saleCurrency" (ngModelChange)="updateSaleCurrency($event)"></label>
+              <label class="check"><input name="costUnknown" type="checkbox" [(ngModel)]="costBasisUnknown">{{t('costUnknown')}}</label>
+              <div class="fields">
+                @for (key of saleAmounts; track key) {
+                  <label>{{t(key)}} <bdi>({{saleCurrency}})</bdi> <input [name]="'sale-' + key" required inputmode="decimal" dir="ltr"
+                    [disabled]="key === 'itemCostMinor' && costBasisUnknown" [(ngModel)]="actual[key]"></label>
+                }
+              </div>
+              <label class="check"><input name="saleAcceptance" type="checkbox" [(ngModel)]="saleAgreement.accepted">{{t('accepted')}}</label>
+              @if (saleAgreement.accepted) {
+                <div class="fields">
+                  <label>{{t('agreementVersion')}} <input name="saleVersion" required [(ngModel)]="saleAgreement.version"></label>
+                  <label>{{t('rate')}} <input name="saleRate" required inputmode="numeric" dir="ltr" [(ngModel)]="saleAgreement.rate"></label>
+                </div>
+                <label class="check"><input name="allocation" type="checkbox" [(ngModel)]="saleAgreement.allocationAuthorized">{{t('allowAllocation')}}</label>
+              }
+            } @else if (!actualState?.cancelled) {
+              <label>{{t('refund')}} / {{t('cancel')}} <select name="saleKind" [(ngModel)]="saleKind">
+                <option value="refund">{{t('refund')}}</option><option value="cancel">{{t('cancel')}}</option>
+              </select></label>
+              <div class="fields">
+                @for (key of recoveryAmounts; track key) {
+                  @if (saleKind !== 'cancel' || (key !== 'merchandiseMinor' && key !== 'shippingRevenueMinor')) {
+                    <label>{{t(key)}} <bdi>({{actualState?.currency}})</bdi> <input [name]="'recovery-' + key" inputmode="decimal" dir="ltr" [(ngModel)]="recovery[key]"></label>
+                  }
+                }
+              </div>
+            }
+            <button pButton type="submit" [disabled]="!saleProduct || !!actualState?.cancelled">{{t('record')}}</button>
+          </fieldset>
+        </form>
+        <section class="card" aria-labelledby="actual-title">
+          <h2 id="actual-title">{{t('actual')}}</h2>
+          @if (actualState; as state) {
+            <dl class="metrics">
+              <div><dt>{{t('actual')}}</dt><dd><bdi>{{money(state.net, state.currency)}}</bdi></dd></div>
+              <div><dt>{{t('commission')}}</dt><dd><bdi>{{money(state.commission, state.currency)}}</bdi></dd></div>
+            </dl>
+            @if (state.allocation; as allocation) {
+              <h3>{{t('allocation')}}</h3>
+              <dl class="metrics">@for (pair of allocationKeys; track pair[0]) {
+                <div><dt>{{t(pair[0])}}</dt><dd><bdi>{{money(allocation[pair[1]], state.currency)}}</bdi></dd></div>
+              }</dl>
+            }
+            <ol class="events">
+              @for (event of events; track event.id) {
+                <li>{{t(event.kind)}} · <bdi>{{money(event.netDeltaMinor, state.currency)}}</bdi></li>
+              }
+            </ol>
+          } @else { <p class="empty">{{t('empty')}}</p> }
+        </section>
+      </div>
+    }
+    @case ('settings') {
+      <div class="layout">
+        <section class="card">
+          <h2>{{t('language')}}</h2>
+          <label>{{t('language')}}
+            <select id="interface-language" [ngModel]="locale" (ngModelChange)="setLocale($event)">
+              @for (item of locales; track item) { <option [value]="item" [attr.lang]="item">{{localeNames[$index]}}</option> }
+            </select>
+          </label>
+        </section>
+        <section class="card">
+          <h2>{{t('backup')}}</h2>
+          <p>{{t('backupHelp')}}</p>
+          <pre dir="ltr"><code>./scripts/data.sh backup ./marketing-agent.backup
+docker compose stop
+./scripts/data.sh restore ./marketing-agent.backup
+docker compose up -d</code></pre>
+        </section>
+      </div>
+    }
+  }
+</main>

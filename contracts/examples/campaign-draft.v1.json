@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "productId": "10000000-0000-4000-8000-000000000001",
+  "uiLocale": "en",
+  "objective": "Sell synthetic mug",
+  "audience": "Independent buyers",
+  "geography": "US",
+  "channel": "ebay",
+  "startUtc": "2099-01-01T12:00:00Z",
+  "endUtc": "2099-01-07T12:00:00Z",
+  "currency": "USD",
+  "budgetMinor": 200,
+  "bidCapMinor": 20,
+  "agreementId": null,
+  "assumptions": {
+    "merchandiseMinor": 2500,
+    "itemCostMinor": 800,
+    "marketplaceFeesMinor": 300,
+    "fulfillmentMinor": 400,
+    "providerFeesMinor": 50
+  },
+  "mediaHashes": [],
+  "creatives": [
+    {
+      "locale": "ar",
+      "headline": "كوب تجريبي",
+      "body": "مثال محلي",
+      "cta": "راجع المنتج"
+    },
+    {
+      "locale": "en",
+      "headline": "Synthetic mug",
+      "body": "Local example.",
+      "cta": "View item"
+    }
+  ]
+}

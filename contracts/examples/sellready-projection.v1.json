@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "sourceSystem": "sellready",
+  "catalogSchemaVersion": 1,
+  "sourceInstanceId": "00000000-0000-4000-8000-000000000001",
+  "exportedAt": "2026-01-01T12:00:00Z",
+  "items": [
+    {
+      "sourceItemId": "00000000-0000-4000-8000-000000000002",
+      "sourceUpdatedAt": "2026-01-01T12:00:00Z",
+      "kind": "physical",
+      "sku": "SYN-MUG-01",
+      "name": "Synthetic ceramic mug",
+      "askingPrice": {
+        "currency": "USD",
+        "minorUnits": 2500
+      }
+    }
+  ]
+}
